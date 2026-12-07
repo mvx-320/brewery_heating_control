@@ -17,7 +17,7 @@ class DriverSimulation(QThread):
         self.paused = False
 
     def run(self):
-        self.timer = QTimer(self)
+        self.timer = QTimer()
         self.timer.setInterval(1000)
         self.timer.setSingleShot(False)
         self.timer.timeout.connect(self._step)
