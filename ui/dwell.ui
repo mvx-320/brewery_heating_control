@@ -272,7 +272,7 @@ border-radius: 8px;</string>
         </property>
         <property name="icon">
          <iconset>
-          <normaloff>../src/assets/alarm0.png</normaloff>../src/assets/alarm0.png</iconset>
+          <normaloff>../src/assets/alarm_grey.png</normaloff>../src/assets/alarm_grey.png</iconset>
         </property>
         <property name="iconSize">
          <size>

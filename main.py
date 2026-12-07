@@ -373,7 +373,7 @@ def main():
         dwell_name = dwell_array[dwell_index].getName(dwell_index, len(dwell_array))
 
         popup = PopupOverlay(MainWindow, 
-                             f'{dwell_name} (Rast {dwell_index + 1}) ist abgelaufen.', type=PopupType.INFO)
+                             f'{dwell_name} (Rast {dwell_index + 1}) ist abgelaufen.', type=PopupType.ALARM)
         popup.answered.connect(lambda _answer: _handle_events(dwell_controller.confirm_alarm()))
         popup.show()
 

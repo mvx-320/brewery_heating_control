@@ -7,6 +7,7 @@ from src.components.enums.popup_type import PopupType
 class ColorPalette(Enum):
     GREY = (212, 212, 212)
     YELLOW = (255, 255, 100)
+    ORANGE = (255, 210, 120)
     RED = (255, 121, 121)
     LIGHT_GREEN = (150, 255, 150)
     GREEN = (100, 255, 100)
@@ -27,6 +28,7 @@ DWELL_COLORS: dict[DwellState, ColorPalette] = {
 POPUP_COLORS: dict[PopupType, ColorPalette] = {
     PopupType.INFO: ColorPalette.GREY,
     PopupType.QUESTION: ColorPalette.YELLOW,
+    PopupType.ALARM: ColorPalette.ORANGE,
     PopupType.WARNING: ColorPalette.RED,
     PopupType.SUCCESS: ColorPalette.GREEN,
 }

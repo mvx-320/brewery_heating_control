@@ -689,7 +689,7 @@ QScrollBar::sub-page:horizontal {
                        </property>
                        <property name="icon">
                         <iconset>
-                         <normaloff>src/assets/alarm1.png</normaloff>src/assets/alarm1.png</iconset>
+                         <normaloff>assets/alarm_orange.png</normaloff>assets/alarm_orange.png</iconset>
                        </property>
                        <property name="iconSize">
                         <size>
@@ -824,7 +824,7 @@ QLineEdit{background-color: rgb(210,255,200);}</string>
                        </property>
                        <property name="icon">
                         <iconset>
-                         <normaloff>assets/alarm0.png</normaloff>assets/alarm0.png</iconset>
+                         <normaloff>assets/alarm_grey.png</normaloff>assets/alarm_grey.png</iconset>
                        </property>
                        <property name="iconSize">
                         <size>
@@ -1045,7 +1045,7 @@ QLineEdit{background-color: rgb(210,255,200);}</string>
                        </property>
                        <property name="icon">
                         <iconset>
-                         <normaloff>assets/alarm0.png</normaloff>assets/alarm0.png</iconset>
+                         <normaloff>assets/alarm_grey.png</normaloff>assets/alarm_grey.png</iconset>
                        </property>
                        <property name="iconSize">
                         <size>
@@ -1248,7 +1248,7 @@ QLineEdit{background-color: rgb(210,255,200);}</string>
                        </property>
                        <property name="icon">
                         <iconset>
-                         <normaloff>assets/alarm0.png</normaloff>assets/alarm0.png</iconset>
+                         <normaloff>assets/alarm_grey.png</normaloff>assets/alarm_grey.png</iconset>
                        </property>
                        <property name="iconSize">
                         <size>
@@ -1361,7 +1361,7 @@ QLineEdit{background-color: rgb(210,255,200);}</string>
                        </property>
                        <property name="icon">
                         <iconset>
-                         <normaloff>assets/alarm1.png</normaloff>assets/alarm1.png</iconset>
+                         <normaloff>assets/alarm_orange.png</normaloff>assets/alarm_orange.png</iconset>
                        </property>
                        <property name="iconSize">
                         <size>
@@ -1472,7 +1472,7 @@ QLineEdit{background-color: rgb(210,255,200);}</string>
                        </property>
                        <property name="icon">
                         <iconset>
-                         <normaloff>assets/alarm0.png</normaloff>assets/alarm0.png</iconset>
+                         <normaloff>assets/alarm_grey.png</normaloff>assets/alarm_grey.png</iconset>
                        </property>
                        <property name="iconSize">
                         <size>
@@ -1597,7 +1597,7 @@ QLineEdit{background-color: rgb(210,255,200);}</string>
                        </property>
                        <property name="icon">
                         <iconset>
-                         <normaloff>assets/alarm0.png</normaloff>assets/alarm0.png</iconset>
+                         <normaloff>assets/alarm_grey.png</normaloff>assets/alarm_grey.png</iconset>
                        </property>
                        <property name="iconSize">
                         <size>
@@ -1722,7 +1722,7 @@ QLineEdit{background-color: rgb(210,255,200);}</string>
                        </property>
                        <property name="icon">
                         <iconset>
-                         <normaloff>assets/alarm0.png</normaloff>assets/alarm0.png</iconset>
+                         <normaloff>assets/alarm_grey.png</normaloff>assets/alarm_grey.png</iconset>
                        </property>
                        <property name="iconSize">
                         <size>
@@ -1817,7 +1817,7 @@ QLineEdit{background-color: rgb(210,255,200);}</string>
                        </property>
                        <property name="icon">
                         <iconset>
-                         <normaloff>assets/alarm0.png</normaloff>assets/alarm0.png</iconset>
+                         <normaloff>assets/alarm_grey.png</normaloff>assets/alarm_grey.png</iconset>
                        </property>
                        <property name="iconSize">
                         <size>
@@ -2413,8 +2413,8 @@ QWidget#wdg_settings_right {
                   <rect>
                    <x>0</x>
                    <y>0</y>
-                   <width>565</width>
-                   <height>436</height>
+                   <width>84</width>
+                   <height>60</height>
                   </rect>
                  </property>
                  <layout class="QVBoxLayout" name="verticalLayout_7">

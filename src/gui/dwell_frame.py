@@ -3,7 +3,7 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 from PyQt5 import QtCore, QtGui, QtWidgets
 from src.gui.selectalldoublespinbox import SelectAllDoubleSpinBox
-from models.dwell import Dwell
+from src.components.models.dwell import Dwell
 from pathlib import Path
 
 ASSETS_DIR = Path(__file__).resolve().parent.parent / "assets"
@@ -131,9 +131,9 @@ class DwellFrame(QtWidgets.QFrame):
 "border: none;\n"
 "border-radius: 8px;")
         icon0 = QtGui.QIcon()
-        icon0.addPixmap(QtGui.QPixmap(str(ASSETS_DIR / "alarm0.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+        icon0.addPixmap(QtGui.QPixmap(str(ASSETS_DIR / "alarm_grey.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
         icon1 = QtGui.QIcon()
-        icon1.addPixmap(QtGui.QPixmap(str(ASSETS_DIR / "alarm1.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+        icon1.addPixmap(QtGui.QPixmap(str(ASSETS_DIR / "alarm_orange.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
         self.ico_alarm = [icon0, icon1]
 
         self.btn_dwell_alarm.setIcon(self.ico_alarm[self.obj.alarm])

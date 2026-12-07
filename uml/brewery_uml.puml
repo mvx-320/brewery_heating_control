@@ -24,8 +24,8 @@ class no_class << main.py >> {
 
   <font color=gray>### LOAD IMAGE</font>
   +icon_brewery: QtGui.QIcon
-  +alarm0: QtGui.QPixmap
-  +alarm1: QtGui.QPixmap
+  +alarm_grey: QtGui.QPixmap
+  +alarm_orange: QtGui.QPixmap
   +pic_cook = QtGui.QPixmap
   +pic_prop = QtGui.QPixmap
   +pic_pump = QtGui.QPixmap
