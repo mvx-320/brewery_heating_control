@@ -15,6 +15,7 @@ base_path = Path(__file__).resolve().parent
 from src.components.enums.pot_type import PotType
 from src.components.enums.dwell_state import DwellState
 from src.components.enums.color_palette import DWELL_COLORS
+from src.components.enums.popup_answer import PopupAnswer
 from src.components.enums.popup_type import PopupType
 
 from src.components.pots.cook_pot import CookPot
@@ -370,17 +371,6 @@ def main():
     def on_alarm_triggered(dwell_index):
         dwell_array = dwell_controller.dwell_array
         dwell_name = dwell_array[dwell_index].getName(dwell_index, len(dwell_array))
-        # msg = QtWidgets.QMessageBox()
-        # # These 2 lines are to hold msg on top of all windows -> Nö
-        # msg.setWindowModality(QtCore.Qt.ApplicationModal)
-        # msg.setWindowFlags(msg.windowFlags() | QtCore.Qt.WindowStaysOnTopHint)
-        # msg.setIcon(QtWidgets.QMessageBox.Information)
-        # msg.setWindowTitle('Rast abgelaufen')
-        # msg.setText(f'{dwell_name} (Rast {dwell_index + 1}) ist abgelaufen.\nWeiter zum nächsten Schritt?')
-        # msg.setStandardButtons(QtWidgets.QMessageBox.Ok)
-        # if msg.exec() == QtWidgets.QMessageBox.Ok:
-        #     events = dwell_controller.confirm_alarm()
-        #     period_dwell_controller.events_ready.emit(events)
 
         popup = PopupOverlay(MainWindow, 
                              f'{dwell_name} (Rast {dwell_index + 1}) ist abgelaufen.', type=PopupType.INFO)
@@ -496,69 +486,65 @@ def main():
 
     # --- MASH FINISHED ----------------------------------------------------------------------------------------------
     def show_finished_message():
-        # central = MainWindow.centralWidget()
-
-        # msg = QtWidgets.QMessageBox(MainWindow)
-        # msg.setIcon(QtWidgets.QMessageBox.Information)
-        # msg.setWindowTitle('Maischen fertig🎉')
-        # msg.setText('Der Maischprozess ist abgeschlossen. Ich hoffe es wird was leckeres 🍺')
-        # msg.setStandardButtons(QtWidgets.QMessageBox.Ok)
-        # msg.setWindowModality(QtCore.Qt.WindowModal)
-        # msg.setAttribute(QtCore.Qt.WA_DeleteOnClose)  
-
         def on_finish_ack():
-            # central.setEnabled(True)
             dwell_controller.confirm_finished()  
-            # dwell_signals.current_dwell_changed.emit(-1) 
             dwell_signals.dwell_advanced.emit(dwell_controller.current_dwell_index)  
 
-        # msg.finished.connect(on_closed)
-        # central.setEnabled(False)
-        # msg.show()
         popup = PopupOverlay(MainWindow, 'Der Maischprozess ist abgeschlossen!\n( •ᴗ•)⸝🍻⸜(•ᴗ• )', type=PopupType.SUCCESS)
         popup.answered.connect(lambda _answer: _handle_events(dwell_controller.confirm_finished()))
         popup.show()
 
     #region SHOW UI
+    close_confirmed = False
+    close_popup_open = False
+
     # Override closeEvent to show confirmation dialog
     def closeEvent(event):
-        exit_msg = QtWidgets.QMessageBox()
-        # These 2 lines are to hold msg on top of all windows
-        exit_msg.setWindowModality(QtCore.Qt.ApplicationModal)
-        exit_msg.setWindowFlags(exit_msg.windowFlags() | QtCore.Qt.WindowStaysOnTopHint)
-        exit_msg.setIcon(QtWidgets.QMessageBox.Warning)
-        exit_msg.setWindowTitle('WARNUNG!')
-        exit_msg.setText('Programm wird geschlossen!')
-        exit_msg.setStandardButtons(QtWidgets.QMessageBox.Ok | QtWidgets.QMessageBox.Cancel)
+        nonlocal close_popup_open
+        if not close_confirmed:
+            event.ignore()
+            if not close_popup_open:
+                close_popup_open = True
+                ask_close()
+            return
 
-        return_value = exit_msg.exec()
-        if return_value == 1024:  # Ok button
-            # Close window immediately for better UX
-            event.accept()
-            
-            # Stop threads in background
-            # def cleanup_threads():
-            #     global driver_thread
+        # CONFIRMED: clean up
 
-            heat_regulate_thread.stop()
-            logging.info("Stopped heat_regulate_thread")
-            # time_mash_thread.stop()
-            period_dwell_controller.stop()
-            logging.info("Stopped period_dwell_controller")
-            time_cook_thread.stop()
-            logging.info("Stopped time_cook_thread")
-            if driver_thread is not None:
-                driver_thread.stop()
-            logging.info("Stopped driver_thread")
-            # Give threads a moment to finish
-            # sleep(0.5)
-            sys.exit(0)
+        event.accept() # Close window immediately for better UX
+        
+        # Stop threads in background
+        heat_regulate_thread.stop()
+        logging.info("Stopped heat_regulate_thread")
+
+        period_dwell_controller.stop()
+        logging.info("Stopped period_dwell_controller")
+
+        time_cook_thread.stop()
+        logging.info("Stopped time_cook_thread")
+
+        if driver_thread is not None:
+            driver_thread.stop()
+        logging.info("Stopped driver_thread")
             
-            # Start cleanup in background thread
-            # cleanup_thread = threading.Thread(target=cleanup_threads, daemon=True)
-            # cleanup_thread.start()
-        else:
-            event.ignore()  # Ignore the close event
+        sleep(0.5) # Give threads a moment to finish
+        sys.exit(0)
+            
+    def ask_close() -> None:
+        popup = PopupOverlay(
+            MainWindow,
+            'Programm wirklich schließen?',
+            [(PopupAnswer.NO, 'Abbrechen'), (PopupAnswer.YES, 'Schließen')],
+            type=PopupType.WARNING,
+        )
+        popup.answered.connect(on_close_answer)
+        popup.show()
+
+    def on_close_answer(answer: PopupAnswer) -> None:
+        nonlocal close_confirmed, close_popup_open
+        close_popup_open = False
+        if answer is PopupAnswer.YES:
+            close_confirmed = True
+            MainWindow.close()
     
 
     MainWindow.closeEvent = closeEvent
