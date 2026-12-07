@@ -25,6 +25,6 @@ class AlarmToggledEvent:
 class DwellAdvancedEvent:
     dwell_index: int
     new_tar_temp: float
-@dataclass # TODO: Not used yet
+@dataclass 
 class AllDwellsFinishedEvent:
     pass

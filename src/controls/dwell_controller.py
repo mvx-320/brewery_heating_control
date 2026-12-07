@@ -69,6 +69,12 @@ class DwellController:
                 case DwellState.FINISHED:
                     events += self._to_finished_state()
         return events
+
+    def confirm_finished(self) -> list:
+        events = []
+        if self._dwell_state in [DwellState.FINISHED]:
+            events += self._to_idle_state()
+        return events
     #endregion API
     
 

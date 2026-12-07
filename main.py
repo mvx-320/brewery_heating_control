@@ -14,6 +14,9 @@ base_path = Path(__file__).resolve().parent
 
 from src.components.enums.pot_type import PotType
 from src.components.enums.dwell_state import DwellState
+from src.components.enums.color_palette import DWELL_COLORS
+from src.components.enums.popup_type import PopupType
+
 from src.components.pots.cook_pot import CookPot
 from src.components.pots.pot import Pot
 
@@ -21,6 +24,7 @@ from src.gui.splash_screen import create_brewery_splash
 from src.gui.interface import Ui_MainWindow
 from src.gui.dwell_signals import DwellSignals
 from src.gui.dwell_frame import DwellFrame
+from src.gui.popup_overlay import PopupOverlay
 
 from src.runtime.period_dwell_controller import PeriodDwellController
 from src.runtime.timer_heat_regulation import PeriodHeatReg
@@ -48,12 +52,6 @@ C_PROFILE = False # Set False in production. Get performance profile.
 driver_thread = None # Gets real serial thread or simulation
 
 string_styleSheet_coloring = 'color: rgb(%s);border-radius: 4px;'
-# colors keys are dwell_state.name.lower() -> cannot be changed
-colors = {
-    'idle':'212, 212, 212',
-    'waiting': '255, 255, 100',
-    'pending': '150, 255, 150',
-    'alarm': '255, 121, 121'}
 
 def main():
     
@@ -204,11 +202,11 @@ def main():
     cook.heat_val_changed.connect(cook_heat_changed) # connect
 
     # region UI - TIMER
-    def dwell_state_changed(new_state):
-        ui.frame_4.setStyleSheet(string_styleSheet_coloring %colors[new_state.name.lower()])
+    def dwell_state_changed(new_state: DwellState):
+        ui.frame_4.setStyleSheet(string_styleSheet_coloring % DWELL_COLORS[new_state].rgb)
 
-    def cook_state_changed(new_state):
-        ui.frame_5.setStyleSheet(string_styleSheet_coloring %colors[new_state.name.lower()])
+    def cook_state_changed(new_state: DwellState):
+        ui.frame_5.setStyleSheet(string_styleSheet_coloring % DWELL_COLORS[new_state].rgb)
     # -----------------------------------------------------------------------------------------------------------------
     
     # def cook_time_changed(act_time):
@@ -249,7 +247,7 @@ def main():
                 dwell_signals.dwell_advanced.emit(event.dwell_index)
 
             elif isinstance(event, AllDwellsFinishedEvent):
-                pass
+                show_finished_message()
 
     period_dwell_controller.events_ready.connect(_handle_events)
 
@@ -372,17 +370,22 @@ def main():
     def on_alarm_triggered(dwell_index):
         dwell_array = dwell_controller.dwell_array
         dwell_name = dwell_array[dwell_index].getName(dwell_index, len(dwell_array))
-        msg = QtWidgets.QMessageBox()
-        # These 2 lines are to hold msg on top of all windows
-        msg.setWindowModality(QtCore.Qt.ApplicationModal)
-        msg.setWindowFlags(msg.windowFlags() | QtCore.Qt.WindowStaysOnTopHint)
-        msg.setIcon(QtWidgets.QMessageBox.Information)
-        msg.setWindowTitle('Rast abgelaufen')
-        msg.setText(f'{dwell_name} (Rast {dwell_index + 1}) ist abgelaufen.\nWeiter zum nächsten Schritt?')
-        msg.setStandardButtons(QtWidgets.QMessageBox.Ok)
-        if msg.exec() == QtWidgets.QMessageBox.Ok:
-            events = dwell_controller.confirm_alarm()
-            period_dwell_controller.events_ready.emit(events)
+        # msg = QtWidgets.QMessageBox()
+        # # These 2 lines are to hold msg on top of all windows -> Nö
+        # msg.setWindowModality(QtCore.Qt.ApplicationModal)
+        # msg.setWindowFlags(msg.windowFlags() | QtCore.Qt.WindowStaysOnTopHint)
+        # msg.setIcon(QtWidgets.QMessageBox.Information)
+        # msg.setWindowTitle('Rast abgelaufen')
+        # msg.setText(f'{dwell_name} (Rast {dwell_index + 1}) ist abgelaufen.\nWeiter zum nächsten Schritt?')
+        # msg.setStandardButtons(QtWidgets.QMessageBox.Ok)
+        # if msg.exec() == QtWidgets.QMessageBox.Ok:
+        #     events = dwell_controller.confirm_alarm()
+        #     period_dwell_controller.events_ready.emit(events)
+
+        popup = PopupOverlay(MainWindow, 
+                             f'{dwell_name} (Rast {dwell_index + 1}) ist abgelaufen.', type=PopupType.INFO)
+        popup.answered.connect(lambda _answer: _handle_events(dwell_controller.confirm_alarm()))
+        popup.show()
 
 
     def update_tar_temp_label(tar_temp : float): 
@@ -490,6 +493,31 @@ def main():
             _handle_events(events)
         driver_thread.resume()
     ui.dbg_btn_plus_15min.clicked.connect(override_time_plus_15min)
+
+    # --- MASH FINISHED ----------------------------------------------------------------------------------------------
+    def show_finished_message():
+        # central = MainWindow.centralWidget()
+
+        # msg = QtWidgets.QMessageBox(MainWindow)
+        # msg.setIcon(QtWidgets.QMessageBox.Information)
+        # msg.setWindowTitle('Maischen fertig🎉')
+        # msg.setText('Der Maischprozess ist abgeschlossen. Ich hoffe es wird was leckeres 🍺')
+        # msg.setStandardButtons(QtWidgets.QMessageBox.Ok)
+        # msg.setWindowModality(QtCore.Qt.WindowModal)
+        # msg.setAttribute(QtCore.Qt.WA_DeleteOnClose)  
+
+        def on_finish_ack():
+            # central.setEnabled(True)
+            dwell_controller.confirm_finished()  
+            # dwell_signals.current_dwell_changed.emit(-1) 
+            dwell_signals.dwell_advanced.emit(dwell_controller.current_dwell_index)  
+
+        # msg.finished.connect(on_closed)
+        # central.setEnabled(False)
+        # msg.show()
+        popup = PopupOverlay(MainWindow, 'Der Maischprozess ist abgeschlossen!\n( •ᴗ•)⸝🍻⸜(•ᴗ• )', type=PopupType.SUCCESS)
+        popup.answered.connect(lambda _answer: _handle_events(dwell_controller.confirm_finished()))
+        popup.show()
 
     #region SHOW UI
     # Override closeEvent to show confirmation dialog
