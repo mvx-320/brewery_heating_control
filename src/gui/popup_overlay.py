@@ -29,14 +29,14 @@ class PopupOverlay(QtWidgets.QWidget):
 
         box = QtWidgets.QFrame()
         box.setObjectName('box')
-        box.setMaximumSize(QtCore.QSize(500,200))
+        box.setFixedWidth(500)
         box.setStyleSheet(f'*{{background-color: rgb(36,31,49);color: rgb({ColorPalette.GREY.rgb});font-size: 16pt}} #box {{border:5px solid rgb({color.rgb});border-radius: 16px;}}')
         box.setFrameShape(QtWidgets.QFrame.StyledPanel)
         box.setFrameShadow(QtWidgets.QFrame.Raised)
         
         label = QtWidgets.QLabel(text)
         label.setAlignment(QtCore.Qt.AlignCenter)
-
+        label.setWordWrap(True)
 
         row = QtWidgets.QHBoxLayout()
         # row.addStretch()
@@ -55,7 +55,7 @@ class PopupOverlay(QtWidgets.QWidget):
 
         box_layout = QtWidgets.QVBoxLayout(box)
         box_layout.setContentsMargins(24,20,24,20)
-        box_layout.setSpacing(16)
+        box_layout.setSpacing(24)
         box_layout.addWidget(label)
         box_layout.addLayout(row)
 

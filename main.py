@@ -345,26 +345,28 @@ def main():
                 ui.dbg_pgb_dwell_percentage.setValue(elapsed_s)
 
 
-    def mash_start_clicked():
+    def mash_start_clicked() -> None:
         logging.info("Starting mash process...")
         events = dwell_controller.start_mash()
         period_dwell_controller.events_ready.emit(events) 
     ui.btn_start_mash.clicked.connect(mash_start_clicked)
 
-    def mash_stop_clicked():
-        if not dwell_controller != DwellState.IDLE:
+    def mash_stop_clicked() -> None:
+        if dwell_controller in (DwellState.IDLE, DwellState.FINISHED):
             return
-        msg = QtWidgets.QMessageBox()
-        # These 2 lines are to hold msg on top of all windows
-        msg.setWindowModality(QtCore.Qt.ApplicationModal)
-        msg.setWindowFlags(msg.windowFlags() | QtCore.Qt.WindowStaysOnTopHint)
-        msg.setIcon(QtWidgets.QMessageBox.Warning)
-        msg.setWindowTitle('Maischprozess stoppen')
-        msg.setText('Möchtest du den Maischprozess wirklich stoppen?')
-        msg.setStandardButtons(QtWidgets.QMessageBox.Ok | QtWidgets.QMessageBox.Cancel)
-        if msg.exec() == QtWidgets.QMessageBox.Ok:
-            events = dwell_controller.stop_mash()
-            period_dwell_controller.events_ready.emit(events) # TODO: Error while stopping mash
+
+        def on_stop_answer(answer: PopupAnswer) -> None:
+            if answer is PopupAnswer.YES:
+                _handle_events(dwell_controller.stop_mash())
+
+        popup = PopupOverlay(
+            MainWindow,
+            'Möchtest du den Maischprozess wirklich stoppen?',
+            [(PopupAnswer.NO, 'Abbrechen'), (PopupAnswer.YES, 'Stoppen')],
+            type=PopupType.WARNING,
+        )
+        popup.answered.connect(on_stop_answer)
+        popup.show()
 
     ui.btn_stop_mash.clicked.connect(mash_stop_clicked)
 
