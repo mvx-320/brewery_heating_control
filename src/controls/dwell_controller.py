@@ -239,7 +239,9 @@ class DwellController:
 
     #region DwellArray Manipulation
     @property
-    def tar_temp(self):
+    def tar_temp(self) -> float | None:
+        if self._current_dwell_index < 0:
+            return None
         return self._dwell_array[self._current_dwell_index].tar_temp
 
     @tar_temp.setter

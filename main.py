@@ -285,9 +285,9 @@ def main():
 
         ui.dwell_layout.addStretch()
         
-    def temp_changed_handler(index, value):
+    def temp_changed_handler(index: int, value: float) -> None:
         dwell_controller.set_dwell_temp(index, value) 
-        update_tar_temp_label(dwell_controller.tar_temp) 
+        update_tar_temp_label(dwell_controller.tar_temp) # tar_temp is float | None
 
     def time_changed_handler(index, value):
         dwell_controller.set_dwell_time(index, int(value * 60)) # min → s
