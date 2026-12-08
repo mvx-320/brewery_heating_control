@@ -28,6 +28,11 @@ Finite State Machine that determines the State of the DwellController
 </table>
 
 ## Get Started
+```bash
+python -m venv .venv            # create venv in .venv
+source .venv/bin/activate       # activate it
+pip install -r requirements.txt
+```
 ### Branch Info
 The `main` branch is the one that holds the current state of the brewery. **Every** change has to got through a seperate branch and pull request.
 

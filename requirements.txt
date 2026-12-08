@@ -1,3 +1,2 @@
 pyserial>=3.5
 PyQt5>=5.15
-pyqt5-tools>=5.15
